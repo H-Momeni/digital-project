@@ -28,7 +28,7 @@ def galois_multiply(a, b, bit_size):
     return int(result) 
  
 # Test the function 
-if name == "__main__": 
+if __name__ == "__main__":
     # Example: 4-bit multiplication 
     a = 0b1010  # 10 in decimal 
     b = 0b0111  # 7 in decimal 
@@ -37,4 +37,6 @@ if name == "__main__":
     # Example: 128-bit multiplication 
     a_128 = 0x1234567890ABCDEF1234567890ABCDEF 
     b_128 = 0xFEDCBA0987654321FEDCBA0987654321 
+    # a_128 = 0x00000000000000000000000012153524
+    # b_128 = 0xffffffffffffffffffffffffc0895e81
     print("128-bit GF multiplication result:", hex(galois_multiply(a_128, b_128, 128)))
