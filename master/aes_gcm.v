@@ -19,6 +19,10 @@ module AesGcmEnc (
     localparam reg [3:0] ivvalue=2 ;
     localparam reg [3:0] hl=3 ;
     localparam reg [3:0] pl=4 ;
+    localparam reg [3:0] h=5 ;
+    localparam reg [3:0] processpayload=6 ;
+
+
 
 
     reg flag=0;
@@ -62,6 +66,7 @@ module AesGcmEnc (
         .POLY(POLY)
     ) dut (
         .clk   (clk),
+        .rst   (rst),  
         .start (start),
         .A_in  (A_in),
         .B_in  (B_in),
@@ -121,7 +126,6 @@ module AesGcmEnc (
                     rxPop=1;
                     txPush=1;
                     flag=2;
-                    // nextstate=hl;
                 end
                 if (done==1) begin
                     nextaadata=C_out;
@@ -147,7 +151,6 @@ module AesGcmEnc (
                     rxPop=1;
                     txPush=1;
                     flag=2;
-                    // nextstate=hl;
                 end
                 if (done==1) begin
                     nextaadata=C_out;
@@ -173,13 +176,44 @@ module AesGcmEnc (
                     rxPop=1;
                     txPush=1;
                     flag=2;
-                    // nextstate=hl;
                 end
                 if (done==1) begin
                     nextaadata=C_out;
                     flag=0;
-                    nextstate=pl;
+                    if (headerlen==3) begin
+                        nextstate=processpayload;
+                    end
+                    else begin
+                        nextstate=h;
+                        
+                    end
 
+                end
+            end
+
+            h:begin
+                if (!rxEmpty && flag == 0) begin
+                    txData=rxData;
+                    flag=1;
+                    start=1; //start mul
+                end
+                if (flag==1 && start=1) begin
+                    A_in=hash;
+                    B_in=rxData ^ aadata;
+
+                end
+                if (!txFull && flag == 1) begin
+                    rxPop=1;
+                    txPush=1;
+                    flag=2;
+                end
+                if (done==1) begin
+                    nextaadata=C_out;
+                    flag=0;
+                    nextheaderlen= headerlen-1;
+                    if (headerlen==4) begin //daghigh nemidonam header len bayad chand bashe vali fek konam 4 doroste
+                        nextstate=processpayload;
+                    end
                 end
             end
             
