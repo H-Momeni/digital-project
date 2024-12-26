@@ -42,6 +42,7 @@ module AesGcmEnc (
 
     aes aes_instance (
             .clk(clk), 
+            .rst(rst),
             .rstn(~rst), 
             .ptv(ptv), 
             .kv(kv), 
