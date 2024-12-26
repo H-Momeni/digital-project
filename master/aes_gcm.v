@@ -46,6 +46,7 @@ module AesGcmEnc (
 
     aes aes_instance (
             .clk(clk), 
+            .rst(rst),
             .rstn(~rst), 
             .ptv(ptv), 
             .kv(kv), 
@@ -231,6 +232,7 @@ module AesGcmEnc (
             // storect<=0;
             hash<=0;
             iv<=0;
+            flag <=0;
             aadata<=0;
         end
         else begin
