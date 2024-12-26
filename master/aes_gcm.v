@@ -46,7 +46,6 @@ module AesGcmEnc (
 
     aes aes_instance (
             .clk(clk), 
-            .rst(rst),
             .rstn(~rst), 
             .ptv(ptv), 
             .kv(kv), 
@@ -116,13 +115,15 @@ module AesGcmEnc (
                     nextiv=rxData;
                     txData=rxData;
                     flag=1;
-                    start=1; //start mul
-                end
-                if (flag==1 && start=1) begin
                     A_in=hash;
                     B_in=rxData;
-
+                    start=1; //start mul
                 end
+                // if (flag==1 && start==1) begin
+                //     A_in=hash;
+                //     B_in=rxData;
+
+                // end
                 if (!txFull && flag == 1) begin
                     rxPop=1;
                     txPush=1;
@@ -143,7 +144,7 @@ module AesGcmEnc (
                     flag=1;
                     start=1; //start mul
                 end
-                if (flag==1 && start=1) begin
+                if (flag==1 && start==1) begin
                     A_in=hash;
                     B_in=rxData ^ aadata;
 
@@ -168,7 +169,7 @@ module AesGcmEnc (
                     flag=1;
                     start=1; //start mul
                 end
-                if (flag==1 && start=1) begin
+                if (flag==1 && start==1) begin
                     A_in=hash;
                     B_in=rxData ^ aadata;
 
@@ -198,7 +199,7 @@ module AesGcmEnc (
                     flag=1;
                     start=1; //start mul
                 end
-                if (flag==1 && start=1) begin
+                if (flag==1 && start==1) begin
                     A_in=hash;
                     B_in=rxData ^ aadata;
 
