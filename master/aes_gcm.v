@@ -16,13 +16,22 @@ module AesGcmEnc (
 
     localparam reg [3:0] generateH_start=0 ;
     localparam reg [3:0] generateH_store=1 ;
-    localparam reg [3:0] generateH_push=2 ;
+    localparam reg [3:0] ivvalue=2 ;
+    localparam reg [3:0] hl=3 ;
+    localparam reg [3:0] pl=4 ;
+
+
+    reg flag=0;
 
     reg [3:0] state, nextstate ;
     reg [127:0] headerlen, nextheaderlen ;
     reg [127:0] payloadlen, nextpayloadelen ;
     reg [127:0] nextstorect, storect ;
     reg [127:0] hash, nexthash ;
+    reg [127:0] iv, nextiv ;
+    reg [127:0] aadata, nextaadata ;
+
+
 
 
 
@@ -42,6 +51,25 @@ module AesGcmEnc (
             .ctv(ctv)
     );
 
+    reg              start;
+    reg  [127:0]     A_in;
+    reg  [127:0]     B_in;
+    wire [127:0]     C_out;
+    wire             done;
+
+    localparam POLY = 129'h100000000000000000000000000000087;
+    gf_mult_128_serial #(
+        .POLY(POLY)
+    ) dut (
+        .clk   (clk),
+        .start (start),
+        .A_in  (A_in),
+        .B_in  (B_in),
+        .C_out (C_out),
+        .done  (done)
+    );
+
+
 
     always @(*) begin
         txPush=0;
@@ -49,46 +77,113 @@ module AesGcmEnc (
         keyUsed=0;
         ptv=0;
         kv=0;
-        // nextheaderlen=headerlen;
-        // nextpayloadelen=payloadlen;
+        start=0;
+        nextheaderlen=headerlen;
+        nextpayloadelen=payloadlen;
         // nextstorect=storect;
         nexthash=hash;
+        nextiv=iv;
+        nextaadata=aadata;
         nextstate=state;
 
         case (state)
             generateH_start:begin
-                // if (keyReady) begin
+                if (keyReady) begin
                     ptv=1;
                     kv=1;
                     pt=128'b0;
                     k=key;
                     nextstate=generateH_store;
-                // end
+                end
                 
             end
             generateH_store:begin
                 if (ctv==1) begin
                     // $display("i am here");
                     nexthash=ct;
-                    nextstate=generateH_store;
+                    nextstate=ivvalue;
                 end
             end
-            // generateH_push:begin
-            //     if (txFull==0) begin
-            //         nexthash=storect;
-            //         txPush=1;
-            //         rxPop=1;
-            //         nextpayloadelen=payloadlen -1;
-            //         if (payloadlen==1) begin
-            //             keyUsed=1;
-            //             nextstate=hl;
-            //         end
-            //         else begin
-            //             nextstate=start;
-            //         end
 
-            //     end
-            // end
+            ivvalue:begin
+                if (!rxEmpty && flag == 0) begin
+                    nextiv=rxData;
+                    txData=rxData;
+                    flag=1;
+                    start=1; //start mul
+                end
+                if (flag==1 && start=1) begin
+                    A_in=hash;
+                    B_in=rxData;
+
+                end
+                if (!txFull && flag == 1) begin
+                    rxPop=1;
+                    txPush=1;
+                    flag=2;
+                    // nextstate=hl;
+                end
+                if (done==1) begin
+                    nextaadata=C_out;
+                    flag=0;
+                    nextstate=hl;
+
+                end
+                
+            end
+            hl:begin
+                if (!rxEmpty && flag == 0) begin
+                    nextheaderlen=rxData;
+                    txData=rxData;
+                    flag=1;
+                    start=1; //start mul
+                end
+                if (flag==1 && start=1) begin
+                    A_in=hash;
+                    B_in=rxData ^ aadata;
+
+                end
+                if (!txFull && flag == 1) begin
+                    rxPop=1;
+                    txPush=1;
+                    flag=2;
+                    // nextstate=hl;
+                end
+                if (done==1) begin
+                    nextaadata=C_out;
+                    flag=0;
+                    nextstate=pl;
+
+                end
+            end
+
+            pl:begin
+                if (!rxEmpty && flag == 0) begin
+                    nextpayloadelen=rxData;
+                    txData=rxData;
+                    flag=1;
+                    start=1; //start mul
+                end
+                if (flag==1 && start=1) begin
+                    A_in=hash;
+                    B_in=rxData ^ aadata;
+
+                end
+                if (!txFull && flag == 1) begin
+                    rxPop=1;
+                    txPush=1;
+                    flag=2;
+                    // nextstate=hl;
+                end
+                if (done==1) begin
+                    nextaadata=C_out;
+                    flag=0;
+                    nextstate=pl;
+
+                end
+            end
+            
+            
         endcase
 
 
@@ -99,15 +194,19 @@ module AesGcmEnc (
             state <= generateH_start;
             headerlen <=0;
             payloadlen<=0;
-            storect<=0;
+            // storect<=0;
             hash<=0;
+            iv<=0;
+            aadata<=0;
         end
         else begin
             headerlen<=nextheaderlen;
             payloadlen<=nextpayloadelen;
-            storect<=nextstorect;
+            // storect<=nextstorect;
             state <= nextstate;
             hash <= nexthash;
+            iv<=nextiv;
+            aadata<=nextaadata;
 
         end
     end
