@@ -2,16 +2,16 @@ module AesGcmEnc (
 
     input clk,
     input rst,
-    input keyUsed, // GCM tell the key generation module that the current key is no longer needed. Upon receiving this signal, key generator deasserts keyReady and starts generating the next key.
+    output reg keyUsed, // GCM tell the key generation module that the current key is no longer needed. Upon receiving this signal, key generator deasserts keyReady and starts generating the next key.
     input keyReady, // Key generator tells GCM that the next key is ready.
     input [127:0] key,
     input txFull,
-    output [127:0] txData,
-    output txPush,
-    output finish,
+    output reg [127:0] txData,
+    output reg txPush,
+    output reg finish,
     input rxEmpty,
     input [127:0] rxData,
-    output rxPop,
+    output reg  rxPop
 );
 
     localparam reg [3:0] generateH_start=0 ;
@@ -27,9 +27,9 @@ module AesGcmEnc (
 
 
     reg [127:0] pt, k;   
-        reg ptv, kv;         
-        wire [127:0] ct;    
-        wire ctv;
+    reg ptv, kv;         
+    wire [127:0] ct;    
+    wire ctv;
 
     aes aes_instance (
             .clk(clk), 
@@ -46,47 +46,49 @@ module AesGcmEnc (
     always @(*) begin
         txPush=0;
         rxPop=0;
-        kPop=0;
+        keyUsed=0;
         ptv=0;
         kv=0;
-        nextheaderlen=headerlen;
-        nextpayloadelen=payloadlen;
-        nextstorect=storect;
+        // nextheaderlen=headerlen;
+        // nextpayloadelen=payloadlen;
+        // nextstorect=storect;
+        nexthash=hash;
         nextstate=state;
 
         case (state)
-            start:begin
-                if (!rxEmpty) begin
+            generateH_start:begin
+                // if (keyReady) begin
                     ptv=1;
                     kv=1;
-                    pt=rxData;
+                    pt=128'b0;
                     k=key;
-                    nextstate=store;
-                end
+                    nextstate=generateH_store;
+                // end
                 
             end
-            store:begin
+            generateH_store:begin
                 if (ctv==1) begin
-                    nextstorect=ct;
-                    nextstate=push;
+                    // $display("i am here");
+                    nexthash=ct;
+                    nextstate=generateH_store;
                 end
             end
-            push:begin
-                if (txFull==0) begin
-                    txData=storect;
-                    txPush=1;
-                    rxPop=1;
-                    nextpayloadelen=payloadlen -1;
-                    if (payloadlen==1) begin
-                        kPop=1;
-                        nextstate=hl;
-                    end
-                    else begin
-                        nextstate=start;
-                    end
+            // generateH_push:begin
+            //     if (txFull==0) begin
+            //         nexthash=storect;
+            //         txPush=1;
+            //         rxPop=1;
+            //         nextpayloadelen=payloadlen -1;
+            //         if (payloadlen==1) begin
+            //             keyUsed=1;
+            //             nextstate=hl;
+            //         end
+            //         else begin
+            //             nextstate=start;
+            //         end
 
-                end
-            end
+            //     end
+            // end
         endcase
 
 
@@ -98,12 +100,15 @@ module AesGcmEnc (
             headerlen <=0;
             payloadlen<=0;
             storect<=0;
+            hash<=0;
         end
         else begin
             headerlen<=nextheaderlen;
             payloadlen<=nextpayloadelen;
             storect<=nextstorect;
             state <= nextstate;
+            hash <= nexthash;
+
         end
     end
 
