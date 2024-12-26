@@ -126,8 +126,8 @@ module gf_mult_128_serial_tb;
 
         $display("Test #2: A=0x1234, B=0xABCD => C_out = %h", C_out);
 
-        A_in = 128'h1234567890ABCDEF1234567890ABCDEF;
-        B_in = 128'h0xFEDCBA0987654321FEDCBA0987654321;
+        A_in = 128'hfeebdaedecafdeeffeebdaedecafdeef;
+        B_in = 128'h87b35d08925e6aa0d535fb807335b38b;
 
         start = 1;
         @(posedge clk);
