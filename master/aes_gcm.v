@@ -22,9 +22,6 @@ module AesGcmEnc (
     localparam reg [3:0] h=5 ;
     localparam reg [3:0] processpayload=6 ;
 
-
-
-
     reg flag=0;
 
     reg [3:0] state, nextstate ;
@@ -34,9 +31,6 @@ module AesGcmEnc (
     reg [127:0] hash, nexthash ;
     reg [127:0] iv, nextiv ;
     reg [127:0] aadata, nextaadata ;
-
-
-
 
 
     reg [127:0] pt, k;   
@@ -100,123 +94,142 @@ module AesGcmEnc (
                     k=key;
                     nextstate=generateH_store;
                 end
-                
             end
             generateH_store:begin
                 if (ctv==1) begin
                     // $display("i am here");
                     nexthash=ct;
                     nextstate=ivvalue;
+                    $display("hash is :%h",ct);
                 end
             end
 
             ivvalue:begin
-                if (!rxEmpty && flag == 0) begin
+                $display("done is: %b", done);
+                if (rxEmpty == 0 && flag == 0) begin
                     nextiv=rxData;
                     txData=rxData;
                     flag=1;
                     A_in=hash;
                     B_in=rxData;
                     start=1; //start mul
-                end
-                // if (flag==1 && start==1) begin
-                //     A_in=hash;
-                //     B_in=rxData;
+                    $display("a is :%h - b is:%h",hash,rxData);
 
-                // end
-                if (!txFull && flag == 1) begin
+                end
+                
+                if (done==1 ) begin
+                    $display("result is: %h",C_out);
+
+                    nextaadata=C_out;
+                    flag=2;
+                    // nextstate=hl;
+                end
+
+                if (!txFull && flag == 2) begin
                     rxPop=1;
                     txPush=1;
-                    flag=2;
-                end
-                if (done==1) begin
-                    nextaadata=C_out;
                     flag=0;
                     nextstate=hl;
-
                 end
                 
             end
             hl:begin
-                if (!rxEmpty && flag == 0) begin
+                $display("done is: %b", done);
+                if (rxEmpty==0 && flag == 0) begin
                     nextheaderlen=rxData;
-                    txData=rxData;
+                   txData=rxData;
                     flag=1;
-                    start=1; //start mul
-                end
-                if (flag==1 && start==1) begin
                     A_in=hash;
                     B_in=rxData ^ aadata;
+                    start=1; //start mul
+                    $display("a is :%h - b is:%h",hash,rxData);
 
                 end
-                if (!txFull && flag == 1) begin
+                if (done==1 ) begin
+                    $display("result is: %h",C_out);
+
+                    nextaadata=C_out;
+                    flag=2;
+                    // nextstate=hl;
+                end
+                
+                if (!txFull && flag == 2) begin
                     rxPop=1;
                     txPush=1;
-                    flag=2;
-                end
-                if (done==1) begin
-                    nextaadata=C_out;
                     flag=0;
                     nextstate=pl;
-
                 end
             end
 
             pl:begin
-                if (!rxEmpty && flag == 0) begin
+                $display("done is: %b", done);
+                if (rxEmpty==0 && flag == 0) begin
                     nextpayloadelen=rxData;
-                    txData=rxData;
+                   txData=rxData;
                     flag=1;
-                    start=1; //start mul
-                end
-                if (flag==1 && start==1) begin
                     A_in=hash;
                     B_in=rxData ^ aadata;
+                    start=1; //start mul
+                    $display("a is :%h - b is:%h",hash,rxData);
 
                 end
-                if (!txFull && flag == 1) begin
+                if (done==1 ) begin
+                    $display("result is: %h",C_out);
+
+                    nextaadata=C_out;
+                    flag=2;
+                    // nextstate=hl;
+                end
+                
+                if (!txFull && flag == 2) begin
                     rxPop=1;
                     txPush=1;
-                    flag=2;
-                end
-                if (done==1) begin
-                    nextaadata=C_out;
                     flag=0;
                     if (headerlen==3) begin
+                        finish=1;
                         nextstate=processpayload;
                     end
                     else begin
                         nextstate=h;
                         
                     end
-
                 end
+
             end
 
             h:begin
+                $display("done is: %b", done);
+
                 if (!rxEmpty && flag == 0) begin
                     txData=rxData;
                     flag=1;
-                    start=1; //start mul
-                end
-                if (flag==1 && start==1) begin
                     A_in=hash;
                     B_in=rxData ^ aadata;
+                    start=1; //start mul
+                    $display("a is :%h - b is:%h",hash,rxData);
 
                 end
-                if (!txFull && flag == 1) begin
+
+                if (done==1 ) begin
+                    $display("result is: %h",C_out);
+                    nextaadata=C_out;
+                    flag=2;
+                    // nextstate=hl;
+                end
+
+
+                if (!txFull && flag == 2) begin
                     rxPop=1;
                     txPush=1;
-                    flag=2;
-                end
-                if (done==1) begin
-                    nextaadata=C_out;
                     flag=0;
                     nextheaderlen= headerlen-1;
                     if (headerlen==4) begin //daghigh nemidonam header len bayad chand bashe vali fek konam 4 doroste
+                        finish=1;
                         nextstate=processpayload;
                     end
                 end
+                
+               
             end
             
             

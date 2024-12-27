@@ -63,14 +63,19 @@ module AesGcmEnc_tb();
         // Key ready simulation
         #10 key = 128'hfeffe9928665731c6d6a8f9467308308;
         keyReady = 1;
+        #100
+        txFull=0;
         
         // Simulate receiving data
-        for (i = 0; i < 4; i = i + 1) begin
+        for (i = 0; i < 4;) begin
             @(posedge clk);
             rxEmpty = 0;
             rxData = test_data[i];
             @(posedge clk);
-            rxEmpty = 1;
+            rxEmpty = 0;
+            if (txPush==1) begin
+                i=i+1;
+            end
         end
 
         // Finish test
