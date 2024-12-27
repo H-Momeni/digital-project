@@ -1,5 +1,4 @@
-`timescale 1ns / 1ps
-
+`define period 100 
 module AesGcmEnc_tb();
 
     // Inputs
@@ -35,15 +34,11 @@ module AesGcmEnc_tb();
     );
 
     // Clock generation
-    initial clk = 0;
-    always #5 clk = ~clk; // 100MHz clock
+    always #(`period/2) clk = ~clk;
 
-    // Test vector input
-    reg [127:0] test_data [0:15];
-    integer i;
-
-    initial begin
+    initial begin 
         // Initialize inputs
+        clk = 1; 
         rst = 1;
         keyReady = 0;
         key = 128'h00000000000000000000000000000000;
@@ -51,41 +46,38 @@ module AesGcmEnc_tb();
         rxEmpty = 1;
         rxData = 128'h00000000000000000000000000000000;
 
-        // Load test data (truncated for demonstration)
-        test_data[0] = 128'hfeedfacedeadbeeffeedfacedeadbeef;
-        test_data[1] = 128'h00000000000000000000000000000003;
-        test_data[2] = 128'h123456789abcdef0123456789abcdef0;
-        test_data[3] = 128'hfedcba9876543210fedcba9876543210;
+        #1; 
 
-        // Reset sequence
-        #20 rst = 0;
-        
-        // Key ready simulation
-        #10 key = 128'hfeffe9928665731c6d6a8f9467308308;
+        // Reset deassert
+        rst = 0; 
+        key = 128'hfeffe9928665731c6d6a8f9467308308;
         keyReady = 1;
-        #100
-        txFull=0;
-        
-        // Simulate receiving data
-        for (i = 0; i < 4;) begin
-            @(posedge clk);
-            rxEmpty = 0;
-            rxData = test_data[i];
-            // @(posedge clk);
-            rxEmpty = 0;
-            if (txPush==1) begin
-                i=i+1;
-            end
-        end
+        rxEmpty = 0;
+        rxData = 128'hfeedfacedeadbeeffeedfacedeadbeef;
 
-        // Finish test
-        #1000 $stop;
-    end
+        // Wait for txPush signal and send inputs synchronized with posedge clk
+        @(posedge clk); // Wait for first posedge
+        #(`period/2);  // Small delay after posedge
+        wait (txPush); 
+        rxData = 128'h4;
 
-    // Monitor signals
-    initial begin
-        $monitor("Time: %0t | State: %0d | keyUsed: %b | txData: %h | txPush: %b | finish: %b | rxPop: %b", 
-                 $time, uut.state, keyUsed, txData, txPush, finish, rxPop);
-    end
+        @(posedge clk); // Wait for second posedge
+        #(`period/2);  
+        wait (txPush);
+        rxData = 128'h123456789abcdef0123456789abcdef0;
 
+        @(posedge clk); // Wait for third posedge
+        #(`period/2);  
+        wait (txPush);
+        rxData = 128'hfedcba9876543210fedcba9876543210;
+
+        @(posedge clk); // Wait for fourth posedge
+        #(`period/2);  
+        wait (txPush);
+
+        $display ("done------------------------------------------"); 
+       
+        #`period; 
+        $finish;
+    end 
 endmodule
