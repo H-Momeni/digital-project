@@ -52,10 +52,10 @@ module AesGcmEnc_tb();
         rxData = 128'h00000000000000000000000000000000;
 
         // Load test data (truncated for demonstration)
-        test_data[0] = 128'hf5b165224a58b791df6af1d800000000;
-        test_data[1] = 128'h00000000000000000000000000000007;
-        test_data[2] = 128'h0000000000000000000000000000000b;
-        test_data[3] = 128'hf5b165224a58b791df6af1d8303e61cd;
+        test_data[0] = 128'hfeedfacedeadbeeffeedfacedeadbeef;
+        test_data[1] = 128'h00000000000000000000000000000003;
+        test_data[2] = 128'h123456789abcdef0123456789abcdef0;
+        test_data[3] = 128'hfedcba9876543210fedcba9876543210;
 
         // Reset sequence
         #20 rst = 0;
@@ -71,7 +71,7 @@ module AesGcmEnc_tb();
             @(posedge clk);
             rxEmpty = 0;
             rxData = test_data[i];
-            @(posedge clk);
+            // @(posedge clk);
             rxEmpty = 0;
             if (txPush==1) begin
                 i=i+1;
