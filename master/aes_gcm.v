@@ -22,7 +22,7 @@ module AesGcmEnc (
     localparam reg [3:0] h=5 ;
     localparam reg [3:0] processpayload=6 ;
 
-    reg [1:0] flag=0;
+    // reg [1:0] flag=0;
 
     reg [3:0] state, nextstate ;
     reg [127:0] headerlen, nextheaderlen ;
@@ -31,6 +31,8 @@ module AesGcmEnc (
     reg [127:0] hash, nexthash ;
     reg [127:0] iv, nextiv ;
     reg [127:0] aadata, nextaadata ;
+    reg [1:0] flag = 0, nextflag ;
+
 
 
     reg [127:0] pt, k;   
@@ -84,6 +86,7 @@ module AesGcmEnc (
         nextiv=iv;
         nextaadata=aadata;
         nextstate=state;
+        nextflag=flag;
         
         case (state)
             generateH_start:begin
@@ -109,7 +112,7 @@ module AesGcmEnc (
                 if (rxEmpty == 0 && flag == 0) begin
                     nextiv=rxData;
                     txData=rxData;
-                    flag=1;
+                    nextflag=1;
                     A_in=hash;
                     B_in=rxData;
                     start=1; //start mul
@@ -122,13 +125,14 @@ module AesGcmEnc (
 
                     nextaadata=C_out;
                     $display("result is: %h, %d",nextaadata, txFull);
-                    flag=2;
+                    nextflag=2;
                     // nextstate=hl;
                 end
 
                 if (!txFull && flag == 2) begin
                     rxPop=1;
                     txPush=1;
+                    nextflag=0;
                     nextstate=hl;
                     
                 end
@@ -139,7 +143,7 @@ module AesGcmEnc (
                 if (rxEmpty==0 && flag == 0) begin
                     nextheaderlen=rxData;
                    txData=rxData;
-                    flag=1;
+                    nextflag=1;
                     A_in=hash;
                     B_in=rxData ^ aadata;
                     start=1; //start mul
@@ -151,13 +155,14 @@ module AesGcmEnc (
 
                     nextaadata=C_out;
                     $display("result is: %h",nextaadata);
-                    flag=2;
+                    nextflag=2;
                     // nextstate=hl;
                 end
                 
                 if (!txFull && flag == 2) begin
                     rxPop=1;
                     txPush=1;
+                    nextflag=0;
                     nextstate=pl;
                 end
             end
@@ -167,7 +172,7 @@ module AesGcmEnc (
                 if (rxEmpty==0 && flag == 0) begin
                     nextpayloadelen=rxData;
                    txData=rxData;
-                    flag=1;
+                    nextflag=1;
                     A_in=hash;
                     B_in=rxData ^ aadata;
                     start=1; //start mul
@@ -177,13 +182,15 @@ module AesGcmEnc (
                 if (done==1 ) begin
                     nextaadata=C_out;
                     $display("result is: %h",nextaadata);
-                    flag=2;
+                    nextflag=2;
                     // nextstate=hl;
                 end
                 
                 if (!txFull && flag == 2) begin
                     rxPop=1;
                     txPush=1;
+                    nextflag=0;
+
                     if (headerlen==3) begin
                         finish=1;
                         nextstate=processpayload;
@@ -201,7 +208,7 @@ module AesGcmEnc (
 
                 if (!rxEmpty && flag == 0) begin
                     txData=rxData;
-                    flag=1;
+                    nextflag=1;
                     A_in=hash;
                     B_in=rxData ^ aadata;
                     start=1; //start mul
@@ -212,7 +219,7 @@ module AesGcmEnc (
                 if (done==1 ) begin
                     nextaadata=C_out;
                     $display("result is: %h",nextaadata);
-                    flag=2;
+                    nextflag=2;
                     // nextstate=hl;
                 end
 
@@ -221,6 +228,7 @@ module AesGcmEnc (
                     rxPop=1;
                     txPush=1;
                     nextheaderlen= headerlen-1;
+                    nextflag=0;
                     if (headerlen==4) begin //daghigh nemidonam header len bayad chand bashe vali fek konam 4 doroste
                         finish=1;
                         nextstate=processpayload;
@@ -244,7 +252,7 @@ module AesGcmEnc (
             // storect<=0;
             hash<=0;
             iv<=0;
-            //flag <=0;
+            flag <=0;
             aadata<=0;
         end
         else begin
@@ -255,8 +263,9 @@ module AesGcmEnc (
             hash <= nexthash;
             iv<=nextiv;
             aadata<=nextaadata;
-            if (!txFull && flag==2)
-                flag<=0;
+            flag<=nextflag;
+            // if (!txFull && flag==2)
+            //     flag<=0;
 
         end
     end

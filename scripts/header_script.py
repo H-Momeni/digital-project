@@ -44,7 +44,7 @@ def main():
     print(f"Step 3: auth_data after Galois multiplication with hash: {hex(auth_data)}")
 
     # Step 4: Process headerLength-1 entries
-    num_entries = header_length - 1
+    num_entries = header_length-2
     for i in range(num_entries):
         entry = int(input(f"Enter header entry {i+1} (128-bit integer in hex): "), 16)
         auth_data ^= entry
@@ -65,7 +65,7 @@ key:
 IV:
               0xfeedfacedeadbeeffeedfacedeadbeef
 HeaderLength:
-              0x3
+              0x4
 Headers:
               0x123456789abcdef0123456789abcdef0
               0xfedcba9876543210fedcba9876543210
