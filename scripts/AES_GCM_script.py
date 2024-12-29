@@ -96,7 +96,6 @@ def main():
     auth_data ^= length
     print(f"Step 8: auth_data after XOR with length: {hex(auth_data)}")
     auth_data = galois_multiply(auth_data, hash_value)
-    print (f"iv: {iv}")
     print(f"Step 8: auth_data after Galois multiplication with length: {hex(auth_data)}")
 
     temp_int = int.from_bytes(temp, byteorder='big')
