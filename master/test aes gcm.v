@@ -98,6 +98,10 @@ module AesGcmEnc_tb();
         #(`period/2);  
         wait (txPush);
 
+        @(posedge clk); // Wait for fourth posedge
+        #(`period/2);  
+        wait (txPush);
+
         $display ("done------------------------------------------"); 
        
         #`period; 
