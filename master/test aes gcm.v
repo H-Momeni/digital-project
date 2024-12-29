@@ -55,12 +55,6 @@ module AesGcmEnc_tb();
         rxEmpty = 0;
         rxData = 128'h0xfeedfacedeadbeeffeedface00000001;
 
-        // Wait for txPush signal and send inputs synchronized with posedge clk
-        @(posedge clk); // Wait for first posedge
-        #(`period/2);  // Small delay after posedge
-        wait (txPush); 
-        rxData = 128'h4;
-
         @(posedge clk); // Wait for second posedge
         #(`period/2);  
         wait (txPush);
