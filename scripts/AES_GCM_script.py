@@ -75,6 +75,8 @@ def main():
     ciphertexts = []
     for i in range(payload_length):
         payload = int(input(f"Enter payload {i+1} (128-bit integer in hex): "), 16)
+        iv += 1  # Increment IV
+        print(f"iv: {hex(iv)}")
         iv_encrypted = aes_encrypt_128bit(key, iv.to_bytes(16, byteorder='big'))
         ciphertext = int.from_bytes(iv_encrypted, byteorder='big') ^ payload
         ciphertexts.append(ciphertext)
@@ -85,7 +87,7 @@ def main():
         auth_data = galois_multiply(auth_data, hash_value)
         print(f"Step 7.{i+1}: auth_data after Galois multiplication: {hex(auth_data)}")
 
-        iv += 1  # Increment IV
+        
 
     # Step 8: Process final length and auth tag
     
@@ -94,6 +96,7 @@ def main():
     auth_data ^= length
     print(f"Step 8: auth_data after XOR with length: {hex(auth_data)}")
     auth_data = galois_multiply(auth_data, hash_value)
+    print (f"iv: {iv}")
     print(f"Step 8: auth_data after Galois multiplication with length: {hex(auth_data)}")
 
     temp_int = int.from_bytes(temp, byteorder='big')
@@ -122,4 +125,4 @@ if __name__ == "__main__":
 #               0xdeadbeefdeadbeefdeadbeefdeadbeef
 #               0xfeedfacedeadbeeffeedfacedeadbeef
 
-# Auth tag: 0xaf6af24351d79cdf508a41e3bf216894
+# Auth tag: 0x48a089855a3b831d2f274c3a37f215a8
