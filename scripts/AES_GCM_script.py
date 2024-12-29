@@ -54,6 +54,10 @@ def main():
     auth_data = galois_multiply(auth_data, hash_value)
     print(f"Step 4: auth_data after Galois multiplication with hash: {hex(auth_data)}")
 
+
+    length = ((header_length * 0x80) << 64) | payload_length * 0x80
+    print(f"Step 8: Length value: {hex(length)}")
+
     # Step 5: Process headerLength-3 entries
     num_entries = header_length - 3
     print(num_entries)
@@ -84,8 +88,8 @@ def main():
         iv += 1  # Increment IV
 
     # Step 8: Process final length and auth tag
-    length = ((payload_length & 0xFFFFFFFFFFFFFFFF) << 64) | (header_length & 0xFFFFFFFFFFFFFFFF)
-    print(f"Step 8: Length value: {hex(length)}")
+    
+    
 
     auth_data ^= length
     print(f"Step 8: auth_data after XOR with length: {hex(auth_data)}")
@@ -118,4 +122,4 @@ if __name__ == "__main__":
 #               0xdeadbeefdeadbeefdeadbeefdeadbeef
 #               0xfeedfacedeadbeeffeedfacedeadbeef
 
-# Auth tag: 0xa97dafb9d5d3e2a1e2550f55ac4299c
+# Auth tag: 0xaf6af24351d79cdf508a41e3bf216894
