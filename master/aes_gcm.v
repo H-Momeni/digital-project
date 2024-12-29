@@ -20,7 +20,13 @@ module AesGcmEnc (
     localparam reg [3:0] hl=3 ;
     localparam reg [3:0] pl=4 ;
     localparam reg [3:0] h=5 ;
-    localparam reg [3:0] processpayload=6 ;
+    localparam reg [3:0] increaseiv=6 ;
+    localparam reg [3:0] encryptcounter=7 ;
+    localparam reg [3:0] processpayload=8 ;
+    localparam reg [3:0] lastpayload=9 ;
+    localparam reg [3:0] tag=10 ;
+
+
 
     // reg [1:0] flag=0;
 
@@ -31,7 +37,14 @@ module AesGcmEnc (
     reg [127:0] hash, nexthash ;
     reg [127:0] iv, nextiv ;
     reg [127:0] aadata, nextaadata ;
+    reg [127:0] enccounter0, nextenccounter0 ;
+    reg [127:0] enccounters, nextenccounters ;
+    reg [127:0] ciphertext, nextciphertext ;
+    reg [127:0] lengthac, nextlengthac ;
+
     reg [1:0] flag = 0, nextflag ;
+    reg [1:0] flag1 = 0, nextflag1 ;
+
 
 
 
@@ -79,14 +92,19 @@ module AesGcmEnc (
         ptv=0;
         kv=0;
         start=0;
+        finish=0;
         nextheaderlen=headerlen;
         nextpayloadelen=payloadlen;
-        // nextstorect=storect;
         nexthash=hash;
         nextiv=iv;
         nextaadata=aadata;
         nextstate=state;
         nextflag=flag;
+        nextflag1=flag1;
+        nextciphertext=ciphertext;
+        nextenccounter0=enccounter0;
+        nextenccounters=enccounters;
+        nextlengthac=lengthac;
         
         case (state)
             generateH_start:begin
@@ -108,9 +126,9 @@ module AesGcmEnc (
             end
 
             ivvalue:begin
-                $display("done is: %b", done);
+                // $display("done is: %b", done);
                 if (rxEmpty == 0 && flag == 0) begin
-                    nextiv=rxData;
+                    nextiv={rxData[127:1], 1'b1};
                     txData=rxData;
                     nextflag=1;
                     A_in=hash;
@@ -139,43 +157,60 @@ module AesGcmEnc (
                 
             end
             hl:begin
-                $display("done is: %b", done);
+                // $display("done is: %b", done);
                 if (rxEmpty==0 && flag == 0) begin
                     nextheaderlen=rxData;
-                   txData=rxData;
+                    txData=rxData;
                     nextflag=1;
                     A_in=hash;
                     B_in=rxData ^ aadata;
                     start=1; //start mul
+                    $display("iv is:%h",iv);
                     $display("a is :%h - b is:%h",hash,B_in);
 
                 end
-                if (done==1 ) begin
-                    
 
+                if (keyReady && flag1 == 0) begin
+                    ptv=1;
+                    kv=1;
+                    pt=iv;
+                    k=key;
+                    nextflag1=1;
+                end
+
+                if (ctv==1) begin
+                    // $display("i am here");
+                    nextenccounter0=ct;
+                    nextflag1=2;
+                    $display("enc iv is :%h",ct);
+                end
+
+                if (done==1 ) begin
                     nextaadata=C_out;
                     $display("result is: %h",nextaadata);
                     nextflag=2;
-                    // nextstate=hl;
                 end
                 
-                if (!txFull && flag == 2) begin
+                if (!txFull && flag == 2 && flag1 == 2) begin
                     rxPop=1;
                     txPush=1;
                     nextflag=0;
+                    nextflag1=0;
                     nextstate=pl;
                 end
             end
 
             pl:begin
-                $display("done is: %b", done);
+                // $display("done is: %b", done);
                 if (rxEmpty==0 && flag == 0) begin
+                    nextlengthac = ((headerlen * 128) << 64) | (rxData * 128);
                     nextpayloadelen=rxData;
-                   txData=rxData;
+                    txData=rxData;
                     nextflag=1;
                     A_in=hash;
                     B_in=rxData ^ aadata;
                     start=1; //start mul
+                    $display("headerlen:%h----rxData:%h------pl length a and c is:%h",headerlen,rxData,nextlengthac);
                     $display("a is :%h - b is:%h",hash,B_in);
 
                 end
@@ -192,8 +227,7 @@ module AesGcmEnc (
                     nextflag=0;
 
                     if (headerlen==3) begin
-                        finish=1;
-                        nextstate=processpayload;
+                        nextstate=increaseiv;
                     end
                     else begin
                         nextstate=h;
@@ -204,9 +238,10 @@ module AesGcmEnc (
             end
 
             h:begin
-                $display("done is: %b", done);
+                // $display("done is: %b", done);
 
                 if (!rxEmpty && flag == 0) begin
+                  
                     txData=rxData;
                     nextflag=1;
                     A_in=hash;
@@ -230,18 +265,99 @@ module AesGcmEnc (
                     nextheaderlen= headerlen-1;
                     nextflag=0;
                     if (headerlen==4) begin //daghigh nemidonam header len bayad chand bashe vali fek konam 4 doroste
-                        finish=1;
-                        nextstate=processpayload;
+                        // finish=1;
+                        nextstate=increaseiv;
                     end
                 end
                 
                
             end
+            increaseiv:begin
+                // nextiv = iv + 128'h1;
+                nextiv = {iv[127:32], iv[31:0] + 1};
+                nextstate = encryptcounter;
+                $display("increase iv result is:%h",nextiv);
+            end
             
+            encryptcounter:begin
+                if (keyReady && flag == 0) begin
+                    ptv=1;
+                    kv=1;
+                    pt=iv;
+                    k=key;
+                    nextflag = 1;
+                end
+                if (ctv == 1) begin
+                    nextflag =0;
+                    nextenccounters=ct;
+                    nextstate=processpayload;
+                    $display("encrypt iv is:%h",nextenccounters);
+
+                end
+            end
+            
+            processpayload:begin
+                if (rxEmpty==0 && flag == 0) begin
+                    nextciphertext=rxData ^ enccounters; //? niaz nist
+                    txData=rxData ^ enccounters;
+                    A_in=hash;
+                    B_in=rxData^ enccounters ^ aadata;
+                    start=1;
+                    nextflag=1;
+                    $display("a is :%h - b is:%h",hash,B_in);
+                    $display("txdata:%h",txData);
+
+                end
+                if (done == 1) begin
+                    nextaadata= C_out;
+                    nextflag=2;
+                    $display("result is: %h",nextaadata);
+
+                end
+                if (!txFull && flag == 2 ) begin
+                    rxPop=1;
+                    txPush=1;
+                    nextflag=0;
+                    nextpayloadelen=payloadlen-1;
+                    if (payloadlen == 1) begin
+                        keyUsed=1;
+                        nextstate=lastpayload;
+                    end
+                    else begin
+                        nextstate=increaseiv;
+                    end
+                    
+                end
+            end
+            lastpayload:begin
+                
+                A_in=hash;
+                B_in=lengthac ^ aadata;
+                start=1;
+                
+                if (done == 1) begin
+                    nextaadata= C_out;
+                    nextstate=tag;
+                    $display("result is: %h",nextaadata);
+
+                end
+                
+            end
+            tag:begin
+                if (!txFull ) begin
+                    finish=1;
+                    txData=aadata^enccounter0;
+                    txPush=1;
+                    nextstate=generateH_start;
+                    $display("tag: %h",txData);
+
+                end
+                
+            end
             
         endcase
 
-        $display("state:%d,outh:%h, txpush:%d, flag:%d", nextstate,aadata, txPush, flag);
+        // $display("state:%d,outh:%h, txpush:%d, flag:%d", nextstate,aadata, txPush, flag);
     end
 
     always @(posedge clk or posedge rst ) begin
@@ -253,7 +369,13 @@ module AesGcmEnc (
             hash<=0;
             iv<=0;
             flag <=0;
+            flag1 <=0;
             aadata<=0;
+            enccounter0<=0;
+            enccounters<=0;
+            ciphertext<=0;
+            lengthac<=0;
+
         end
         else begin
             headerlen<=nextheaderlen;
@@ -264,8 +386,13 @@ module AesGcmEnc (
             iv<=nextiv;
             aadata<=nextaadata;
             flag<=nextflag;
-            // if (!txFull && flag==2)
-            //     flag<=0;
+            flag1<=nextflag1;
+            enccounter0<=nextenccounter0;
+            enccounters<=nextenccounters;
+            ciphertext<=nextciphertext;
+            lengthac<=nextlengthac;
+
+            
 
         end
     end
