@@ -33,13 +33,13 @@ module AesGcmEnc (
     reg [3:0] state, nextstate ;
     reg [127:0] headerlen, nextheaderlen ;
     reg [127:0] payloadlen, nextpayloadelen ;
-    reg [127:0] nextstorect, storect ;
+    // reg [127:0] nextstorect, storect ;
     reg [127:0] hash, nexthash ;
     reg [127:0] iv, nextiv ;
     reg [127:0] aadata, nextaadata ;
     reg [127:0] enccounter0, nextenccounter0 ;
     reg [127:0] enccounters, nextenccounters ;
-    reg [127:0] ciphertext, nextciphertext ;
+    // reg [127:0] ciphertext, nextciphertext ;
     reg [127:0] lengthac, nextlengthac ;
 
     reg [1:0] flag = 0, nextflag ;
@@ -101,7 +101,7 @@ module AesGcmEnc (
         nextstate=state;
         nextflag=flag;
         nextflag1=flag1;
-        nextciphertext=ciphertext;
+        // nextciphertext=ciphertext;
         nextenccounter0=enccounter0;
         nextenccounters=enccounters;
         nextlengthac=lengthac;
@@ -298,7 +298,7 @@ module AesGcmEnc (
             
             processpayload:begin
                 if (rxEmpty==0 && flag == 0) begin
-                    nextciphertext=rxData ^ enccounters; //? niaz nist
+                    // nextciphertext=rxData ^ enccounters; //? niaz nist
                     txData=rxData ^ enccounters;
                     A_in=hash;
                     B_in=rxData^ enccounters ^ aadata;
@@ -373,7 +373,7 @@ module AesGcmEnc (
             aadata<=0;
             enccounter0<=0;
             enccounters<=0;
-            ciphertext<=0;
+            // ciphertext<=0;
             lengthac<=0;
 
         end
@@ -389,7 +389,7 @@ module AesGcmEnc (
             flag1<=nextflag1;
             enccounter0<=nextenccounter0;
             enccounters<=nextenccounters;
-            ciphertext<=nextciphertext;
+            // ciphertext<=nextciphertext;
             lengthac<=nextlengthac;
 
             
