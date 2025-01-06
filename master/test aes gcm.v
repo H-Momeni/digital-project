@@ -53,54 +53,64 @@ module AesGcmEnc_tb();
         key = 128'hfeffe9928665731c6d6a8f9467308308;
         keyReady = 1;
         rxEmpty = 0;
-        rxData = 128'hfeedfacedeadbeeffeedface00000001;
+        rxData = 128'hfeedfacedeadbeeffeedface00000000;
 
         @(posedge clk); // Wait for second posedge
         #(`period/2);  
         wait (txPush);
+        $display("txData: %h", txData);
         rxData = 128'h6;
 
         @(posedge clk); // Wait for third posedge
         #(`period/2);  
         wait (txPush);
+        $display("txData: %h", txData);
         rxData = 128'h2;
 
         @(posedge clk); // Wait for fourth posedge
         #(`period/2);  
         wait (txPush);
+        $display("txData: %h", txData);
+
         rxData = 128'h123456789abcdef0123456789abcdef0;
 
         @(posedge clk); // Wait for fourth posedge
         #(`period/2);  
         wait (txPush);
+        $display("txData: %h", txData);
 
         rxData = 128'hfedcba9876543210fedcba9876543210;
 
         @(posedge clk); // Wait for fourth posedge
         #(`period/2);  
         wait (txPush);
+        $display("txData: %h", txData);
 
         rxData = 128'hfedcba9876543210fedcba9876543210;
 
         @(posedge clk); // Wait for fourth posedge
         #(`period/2);  
         wait (txPush);
+        $display("txData: %h", txData);
 
         rxData = 128'hdeadbeefdeadbeefdeadbeefdeadbeef;
 
         @(posedge clk); // Wait for fourth posedge
         #(`period/2);  
         wait (txPush);
+        $display("txData: %h", txData);
 
         rxData = 128'hfeedfacedeadbeeffeedfacedeadbeef;
 
         @(posedge clk); // Wait for fourth posedge
         #(`period/2);  
         wait (txPush);
+        $display("txData: %h", txData);
 
         @(posedge clk); // Wait for fourth posedge
         #(`period/2);  
         wait (txPush);
+        $display("txData: %h", txData);
 
         $display ("done------------------------------------------"); 
        
