@@ -81,9 +81,9 @@ def main():
         auth_data = galois_multiply(auth_data, hash_value)
         print(f"Step 5.{i + 1}: X{i+1}: {hex(auth_data)}")
 
-    if num_entries == 0:
-        print("---------------")
-        auth_data = galois_multiply(hash_value, 0)
+    # if num_entries == 0:
+    #     print("---------------")
+    #     auth_data = galois_multiply(hash_value, 0)
 
     print(f"Total header bits processed: {header_bit_count}")
 
