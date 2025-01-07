@@ -120,6 +120,7 @@ module AesGcmEnc_tb();
 endmodule
 
 
+
 `define period 10
 module TA_TEST;
 
@@ -176,12 +177,34 @@ module TA_TEST;
         keyReady = 1'b1;
 	end
 
+	// assign rxEmpty = 1'b0;
+	// assign keyReady = 1'b1;
+
 	always @(posedge clk, posedge rst) begin
 		if (rst)
 			txFull <= 0;
 		else begin
 			if (txFull | txPush) txFull <= $urandom;
-            //$display("txFull:  %d", txData, txI);
+            
+            rxData <= tempData;
+            rxEmpty <= $urandom;
+            if (rxEmpty) begin
+                rxData = 128'b0;
+            end else begin
+                rxData = tempData;
+            end
+
+            //$display("rxEmpty:  %d, %h, %h", rxEmpty, rxData, tempData);
+
+            key <= tempKey;
+            keyReady <= $urandom;
+            if (keyReady) begin
+                key = tempKey;
+            end else begin
+                key = 128'b0;
+            end
+
+            //$display("key:  %d, %h, %h", keyReady, key, tempKey);
         end
 	end
 
