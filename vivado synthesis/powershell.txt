@@ -3,19 +3,19 @@ Copyright (C) Microsoft Corporation. All rights reserved.
 
 Install the latest PowerShell for new features and improvements! https://aka.ms/PSWindows
 
-PS C:\Users\H.MGH\Desktop\vivado_on_server\src> vlog test.v
+PS C:\Users\H.MGH\Desktop\vivado_on_server\src> vlog testaesgcm.v
 Model Technology ModelSim SE-64 vlog 2020.4 Compiler 2020.10 Oct 13 2020
-Start time: 21:35:39 on Dec 29,2024
-vlog test.v
--- Compiling module AesGcmEnc_tb
+Start time: 18:02:48 on Jan 13,2025
+vlog testaesgcm.v
+-- Compiling module TA_TEST
 
 Top level modules:
-        AesGcmEnc_tb
-End time: 21:35:39 on Dec 29,2024, Elapsed time: 0:00:00
+        TA_TEST
+End time: 18:02:49 on Jan 13,2025, Elapsed time: 0:00:01
 Errors: 0, Warnings: 0
 PS C:\Users\H.MGH\Desktop\vivado_on_server\src> vlog AesGcmEnc_tb_func_synth.v
 Model Technology ModelSim SE-64 vlog 2020.4 Compiler 2020.10 Oct 13 2020
-Start time: 21:35:42 on Dec 29,2024
+Start time: 18:03:23 on Jan 13,2025
 vlog AesGcmEnc_tb_func_synth.v
 -- Compiling module AES_Core
 -- Compiling module AesGcmEnc
@@ -32,16 +32,16 @@ vlog AesGcmEnc_tb_func_synth.v
 Top level modules:
         AesGcmEnc
         glbl
-End time: 21:35:42 on Dec 29,2024, Elapsed time: 0:00:00
+End time: 18:03:24 on Jan 13,2025, Elapsed time: 0:00:01
 Errors: 0, Warnings: 0
-PS C:\Users\H.MGH\Desktop\vivado_on_server\src> vsim -c -voptargs=+acc AesGcmEnc_tb glbl -L unisims_ver
+PS C:\Users\H.MGH\Desktop\vivado_on_server\src> vsim -c -voptargs=+acc TA_TEST glbl -L unisims_ver
 Reading pref.tcl
 
 # 2020.4
 
-# vsim -c -voptargs="+acc" AesGcmEnc_tb glbl -L unisims_ver
-# Start time: 21:35:46 on Dec 29,2024
-# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# vsim -c -voptargs="+acc" TA_TEST glbl -L unisims_ver
+# Start time: 18:04:07 on Jan 13,2025
+# ** Note: (vsim-3812) Design is being optimized...
 # //  ModelSim SE-64 2020.4 Oct 13 2020
 # //
 # //  Copyright 1991-2020 Mentor Graphics Corporation
@@ -55,7 +55,7 @@ Reading pref.tcl
 # //  is prohibited from disclosure under the Trade Secrets Act,
 # //  18 U.S.C. Section 1905.
 # //
-# Loading work.AesGcmEnc_tb(fast)
+# Loading work.TA_TEST(fast)
 # Loading work.AesGcmEnc(fast)
 # Loading unisims_ver.LDCE(fast)
 # Loading unisims_ver.LUT6(fast)
@@ -225,17 +225,37 @@ Reading pref.tcl
 # Loading unisims_ver.LUT5(fast__31)
 # Loading unisims_ver.LUT5(fast__32)
 # Loading work.glbl(fast)
+# ** Warning: (vsim-PLI-3691) Expected a system task, not a system function '$fscanf'.
+#    Time: 0 ps  Iteration: 0  Region: /TA_TEST/readRxFile File: testaesgcm.v Line: 93
+# ** Warning: (vsim-PLI-3691) Expected a system task, not a system function '$fscanf'.
+#    Time: 0 ps  Iteration: 0  Region: /TA_TEST/readRxFile File: testaesgcm.v Line: 99
+# ** Warning: (vsim-PLI-3691) Expected a system task, not a system function '$fscanf'.
+#    Time: 0 ps  Iteration: 0  Region: /TA_TEST/readKeyFile File: testaesgcm.v Line: 109
+# ** Warning: (vsim-PLI-3691) Expected a system task, not a system function '$fscanf'.
+#    Time: 0 ps  Iteration: 0  Region: /TA_TEST/readKeyFile File: testaesgcm.v Line: 115
+# ** Warning: (vsim-PLI-3691) Expected a system task, not a system function '$fscanf'.
+#    Time: 0 ps  Iteration: 0  Region: /TA_TEST/readTxFile File: testaesgcm.v Line: 133
 VSIM 1> run -all
-#  cipher text:00000000000000000000000000000006
-#  cipher text:00000000000000000000000000000002
-#  cipher text:123456789abcdef0123456789abcdef0
-#  cipher text:fedcba9876543210fedcba9876543210
-#  cipher text:fedcba9876543210fedcba9876543210
-# cipher text:1a8ff59a4404c03bff06fb98e005178b
-# last cipher text:4f8c4743574eff94632c2b7d5560b811
-# tag:4f8c4743574eff94632c2b7d5560b811
-# done------------------------------------------
-# ** Note: $finish    : test.v(124)
-#    Time: 1226000100 ps  Iteration: 0  Instance: /AesGcmEnc_tb
-# End time: 21:35:53 on Dec 29,2024, Elapsed time: 0:00:07
-# Errors: 0, Warnings: 0
+# txData: feedfacedeadbeeffeedface00000000,           0
+# txData: 00000000000000000000000000000006,           1
+# txData: 00000000000000000000000000000002,           2
+# txData: 123456789abcdef0123456789abcdef0,           3
+# txData: fedcba9876543210fedcba9876543210,           4
+# txData: fedcba9876543210fedcba9876543210,           5
+# txData: 1a8ff59a4404c03bff06fb98e005178b,           6
+# txData: 4f8c4743574eff94632c2b7d5560b811,           7
+# txData: e6d67bb38dd419036f861634c627f7cf,           8
+# txData: cafebabefacedbaddecaf88800000000,           9
+# txData: 00000000000000000000000000000003,          10
+# txData: 00000000000000000000000000000004,          11
+# txData: 42831ec2217774244b7221b784d0d49c,          12
+# txData: e3aa212f2c02a4e035c17e2329aca12e,          13
+# txData: 21d514b25466931c7d8f6a5aac84aa05,          14
+# txData: 1ba30b396a0aac973d58e091473f5985,          15
+# txData: 67bfb06366ade7f084142e2901e17262,          16
+# grade1: 100.000000
+# ** Note: $finish    : testaesgcm.v(148)
+#    Time: 2362 us  Iteration: 1  Instance: /TA_TEST
+# End time: 18:04:32 on Jan 13,2025, Elapsed time: 0:00:25
+# Errors: 0, Warnings: 5
+PS C:\Users\H.MGH\Desktop\vivado_on_server\src>

@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
-`define period 1000
 
-module AesGcmEnc_tb();
+`define period 1000
+module TA_TEST;
 
     // Inputs
     reg clk;
@@ -19,8 +19,16 @@ module AesGcmEnc_tb();
     wire finish;
     wire rxPop;
 
-    // Instantiate the Unit Under Test (UUT)
-    AesGcmEnc uut (
+    reg [127:0] correctTxData, tempData, tempKey;
+
+	integer keyFid, keyI, rxFid, rxI, txFid, txI;
+	localparam numberOfPackets = 2;
+	localparam totalNumberOfRxWords = 15;
+	localparam totalNumberOfTxWords = 17;
+	integer correct = 0, total = totalNumberOfTxWords;
+	real point;
+	
+	AesGcmEnc uut (
         .clk(clk),
         .rst(rst),
         .keyUsed(keyUsed),
@@ -34,93 +42,119 @@ module AesGcmEnc_tb();
         .rxData(rxData),
         .rxPop(rxPop)
     );
+	
+	always #(`period/2) clk = ~clk;
 
-    // Clock generation
-    always #(`period/2) clk = ~clk;
+	initial begin
+		clk = 1;
+		rst = 0;
+		#1;
+		rst = 1;
+		#1;
+		rst = 0;
+        rxEmpty = 1'b0;
+        keyReady = 1'b1;
+	end
 
-    initial begin 
-        // Initialize inputs
-        clk = 1; 
-        rst = 1;
-        keyReady = 0;
-        key = 128'h00000000000000000000000000000000;
-        txFull = 0;
-        rxEmpty = 1;
-        rxData = 128'h00000000000000000000000000000000;
+	// assign rxEmpty = 1'b0;
+	// assign keyReady = 1'b1;
 
-        #1; 
+	always @(posedge clk, posedge rst) begin
+		if (rst)
+			txFull <= 0;
+		else begin
+			if (txFull | txPush) txFull <= $urandom;
+            
+            rxData <= tempData;
+            rxEmpty <= $urandom;
+            if (rxEmpty) begin
+                rxData = 128'b0;
+            end else begin
+                rxData = tempData;
+            end
 
-        // Reset deassert
-        rst = 0; 
-        key = 128'hfeffe9928665731c6d6a8f9467308308;
-        keyReady = 1;
-        rxEmpty = 0;
-        rxData = 128'hfeedfacedeadbeeffeedface00000001;
+            //$display("rxEmpty:  %d, %h, %h", rxEmpty, rxData, tempData);
 
-        @(posedge clk); // Wait for second posedge
-        #(`period/2);  
-        wait (txPush);
-        rxData = 128'h6;
+            key <= tempKey;
+            keyReady <= $urandom;
+            if (keyReady) begin
+                key = tempKey;
+            end else begin
+                key = 128'b0;
+            end
 
-        @(posedge clk); // Wait for third posedge
-        #(`period/2);  
-        wait (txPush);
-        rxData = 128'h2;
-        $display(" cipher text:%h", txData);
+            //$display("key:  %d, %h, %h", keyReady, key, tempKey);
+        end
+	end
 
+	always @(posedge clk, posedge rst) begin: readRxFile
+		if (rst) begin
+			rxFid = $fopen ("TA/net", "r");
+			$fscanf (rxFid, "%h", tempData);
+			rxData <= tempData;
+			rxI <= 1;
+		end
+		else begin
+			if (rxPop && rxI < totalNumberOfRxWords) begin
+				$fscanf (rxFid, "%h", tempData);
+				rxI <= rxI + 1;
+				rxData <= tempData;
+			end
+		end
+	end
 
-        @(posedge clk); // Wait for fourth posedge
-        #(`period/2);  
-        wait (txPush);
-        rxData = 128'h123456789abcdef0123456789abcdef0;
-        $display(" cipher text:%h", txData);
+	always @(posedge clk, posedge rst) begin: readKeyFile
+		if (rst) begin
+			keyFid = $fopen ("TA/key", "r");
+			$fscanf (keyFid, "%h", tempKey);
+			key <= tempKey;
+			keyI <= 1;
+		end
+		else begin
+			if (keyUsed && keyI < numberOfPackets) begin
+				$fscanf (keyFid, "%h", tempKey);
+				key <= tempKey;
+				keyI <= keyI + 1;
+			end
+		end
+	end
 
+	always @(posedge clk, posedge rst) begin: readTxFile
+		if (rst) begin
+			// $display("reset in readTxFile block");
+			txFid = $fopen ("TA/ctp", "r");
+			correctTxData <= 128'd0;
+			txI <= 0;
+		end
+		else begin
+			// #1;
+			if (txI < totalNumberOfTxWords) begin
+				if (txPush && ~txFull) begin
+					$fscanf (txFid, "%h", correctTxData);
+					txI <= txI + 1;
+					if (txData == correctTxData) begin
+						correct = correct + 1;
+                        $display("txData: %h, %d", txData, txI);
+                    end else begin
+						$display ("txData=%h, correctTxData=%h", txData, correctTxData);
+						$stop;
+					end
+				end
+			end
+			else begin
+				@(posedge clk);
+				point = correct * 100 / total;
+				$display ("grade1: %f", point);
+				$finish;
+			end
+		end
+	end
 
-        @(posedge clk); // Wait for fourth posedge
-        #(`period/2);  
-        wait (txPush);
-        $display(" cipher text:%h", txData);
+	initial begin: watchdog
+		#(totalNumberOfRxWords * 10000 * `period);
+		point = correct * 100 / total;
+		$display ("grade2: %f", point);
+		$finish;
+	end
 
-
-        rxData = 128'hfedcba9876543210fedcba9876543210;
-
-        @(posedge clk); // Wait for fourth posedge
-        #(`period/2);  
-        wait (txPush);
-        $display(" cipher text:%h", txData);
-
-
-        rxData = 128'hfedcba9876543210fedcba9876543210;
-
-        @(posedge clk); // Wait for fourth posedge
-        #(`period/2);  
-        wait (txPush);
-        $display(" cipher text:%h", txData);
-
-
-        rxData = 128'hdeadbeefdeadbeefdeadbeefdeadbeef;
-
-        @(posedge clk); // Wait for fourth posedge
-        #(`period/2);  
-        wait (txPush);
-        $display("cipher text:%h", txData);
-
-
-        rxData = 128'hfeedfacedeadbeeffeedfacedeadbeef;
-
-        @(posedge clk); // Wait for fourth posedge
-        #(`period/2);  
-        wait (txPush);
-        $display("last cipher text:%h", txData);
-
-        @(posedge clk); // Wait for fourth posedge
-        #(`period/2);  
-        wait (txPush);
-        $display("tag:%h", txData);
-
-        $display ("done------------------------------------------"); 
-       
-        #`period; 
-        $finish;
-    end 
 endmodule

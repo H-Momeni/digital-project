@@ -1,0 +1,118 @@
+Copyright 1986-2020 Xilinx, Inc. All Rights Reserved.
+----------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2020.2 (lin64) Build 3064766 Wed Nov 18 09:12:47 MST 2020
+| Date         : Sun Dec 29 19:41:03 2024
+| Host         : compute-1-8.local running 64-bit CentOS release 6.9 (Final)
+| Command      : report_timing -sort_by group -max_path 100 -path_type summary -file report/AesGcmEnc_full_timing.rpt
+| Design       : AesGcmEnc
+| Device       : 7s6-cpga196
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+----------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Startpoint                     Endpoint                       Slack(ns)     
+----------------------------------------------------------------------------
+headerlen_reg[4]/C             headerlen_reg[124]/D           193.594       
+payloadlen_reg[4]/C            payloadlen_reg[124]/D          193.610       
+headerlen_reg[4]/C             headerlen_reg[120]/D           193.708       
+payloadlen_reg[4]/C            payloadlen_reg[120]/D          193.724       
+headerlen_reg[4]/C             headerlen_reg[127]/D           193.725       
+payloadlen_reg[4]/C            payloadlen_reg[127]/D          193.741       
+headerlen_reg[4]/C             headerlen_reg[126]/D           193.768       
+payloadlen_reg[4]/C            payloadlen_reg[126]/D          193.784       
+headerlen_reg[4]/C             headerlen_reg[116]/D           193.822       
+payloadlen_reg[4]/C            payloadlen_reg[116]/D          193.838       
+headerlen_reg[4]/C             headerlen_reg[123]/D           193.839       
+payloadlen_reg[4]/C            payloadlen_reg[123]/D          193.855       
+headerlen_reg[4]/C             headerlen_reg[122]/D           193.882       
+headerlen_reg[4]/C             headerlen_reg[125]/D           193.893       
+payloadlen_reg[4]/C            payloadlen_reg[122]/D          193.898       
+payloadlen_reg[4]/C            payloadlen_reg[125]/D          193.909       
+headerlen_reg[4]/C             headerlen_reg[112]/D           193.936       
+payloadlen_reg[4]/C            payloadlen_reg[112]/D          193.952       
+headerlen_reg[4]/C             headerlen_reg[119]/D           193.953       
+payloadlen_reg[4]/C            payloadlen_reg[119]/D          193.969       
+headerlen_reg[4]/C             headerlen_reg[118]/D           193.996       
+headerlen_reg[4]/C             headerlen_reg[121]/D           194.007       
+payloadlen_reg[4]/C            payloadlen_reg[118]/D          194.012       
+payloadlen_reg[4]/C            payloadlen_reg[121]/D          194.023       
+headerlen_reg[4]/C             headerlen_reg[108]/D           194.050       
+payloadlen_reg[4]/C            payloadlen_reg[108]/D          194.066       
+headerlen_reg[4]/C             headerlen_reg[115]/D           194.067       
+payloadlen_reg[4]/C            payloadlen_reg[115]/D          194.083       
+headerlen_reg[4]/C             headerlen_reg[114]/D           194.110       
+headerlen_reg[4]/C             headerlen_reg[117]/D           194.121       
+payloadlen_reg[4]/C            payloadlen_reg[114]/D          194.126       
+payloadlen_reg[4]/C            payloadlen_reg[117]/D          194.137       
+headerlen_reg[4]/C             headerlen_reg[104]/D           194.164       
+payloadlen_reg[4]/C            payloadlen_reg[104]/D          194.180       
+headerlen_reg[4]/C             headerlen_reg[111]/D           194.181       
+payloadlen_reg[4]/C            payloadlen_reg[111]/D          194.197       
+headerlen_reg[4]/C             headerlen_reg[110]/D           194.224       
+headerlen_reg[4]/C             headerlen_reg[113]/D           194.235       
+payloadlen_reg[4]/C            payloadlen_reg[110]/D          194.240       
+payloadlen_reg[4]/C            payloadlen_reg[113]/D          194.251       
+headerlen_reg[4]/C             headerlen_reg[100]/D           194.278       
+payloadlen_reg[4]/C            payloadlen_reg[100]/D          194.294       
+headerlen_reg[4]/C             headerlen_reg[107]/D           194.295       
+payloadlen_reg[4]/C            payloadlen_reg[107]/D          194.311       
+headerlen_reg[4]/C             headerlen_reg[106]/D           194.338       
+headerlen_reg[4]/C             headerlen_reg[109]/D           194.349       
+payloadlen_reg[4]/C            payloadlen_reg[106]/D          194.354       
+payloadlen_reg[4]/C            payloadlen_reg[109]/D          194.365       
+headerlen_reg[4]/C             headerlen_reg[96]/D            194.392       
+payloadlen_reg[4]/C            payloadlen_reg[96]/D           194.408       
+headerlen_reg[4]/C             headerlen_reg[103]/D           194.409       
+headerlen_reg[5]/C             state_reg[0]/CE                194.412       
+headerlen_reg[5]/C             state_reg[1]/CE                194.412       
+headerlen_reg[5]/C             state_reg[1]_rep/CE            194.412       
+headerlen_reg[5]/C             state_reg[1]_rep__0/CE         194.412       
+headerlen_reg[5]/C             state_reg[1]_rep__1/CE         194.412       
+headerlen_reg[5]/C             state_reg[1]_rep__2/CE         194.412       
+headerlen_reg[5]/C             state_reg[1]_rep__3/CE         194.412       
+headerlen_reg[5]/C             state_reg[2]/CE                194.412       
+headerlen_reg[5]/C             state_reg[3]/CE                194.412       
+headerlen_reg[5]/C             state_reg[3]_rep/CE            194.412       
+payloadlen_reg[4]/C            payloadlen_reg[103]/D          194.425       
+headerlen_reg[4]/C             headerlen_reg[102]/D           194.452       
+headerlen_reg[4]/C             headerlen_reg[105]/D           194.463       
+payloadlen_reg[4]/C            payloadlen_reg[102]/D          194.468       
+payloadlen_reg[4]/C            payloadlen_reg[105]/D          194.479       
+headerlen_reg[4]/C             headerlen_reg[92]/D            194.506       
+payloadlen_reg[4]/C            payloadlen_reg[92]/D           194.522       
+headerlen_reg[4]/C             headerlen_reg[99]/D            194.523       
+payloadlen_reg[4]/C            payloadlen_reg[99]/D           194.539       
+headerlen_reg[4]/C             headerlen_reg[98]/D            194.566       
+headerlen_reg[4]/C             headerlen_reg[101]/D           194.577       
+payloadlen_reg[4]/C            payloadlen_reg[98]/D           194.582       
+payloadlen_reg[4]/C            payloadlen_reg[101]/D          194.593       
+headerlen_reg[4]/C             headerlen_reg[88]/D            194.620       
+payloadlen_reg[4]/C            payloadlen_reg[88]/D           194.636       
+headerlen_reg[4]/C             headerlen_reg[95]/D            194.637       
+payloadlen_reg[4]/C            payloadlen_reg[95]/D           194.653       
+headerlen_reg[4]/C             headerlen_reg[94]/D            194.680       
+aes_instance/rkey_reg[0]/C     aes_instance/dat_reg[11]/D     194.685       
+aes_instance/rkey_reg[0]/C     aes_instance/dat_reg[13]/D     194.685       
+aes_instance/rkey_reg[0]/C     aes_instance/dat_reg[14]/D     194.685       
+aes_instance/rkey_reg[0]/C     aes_instance/dat_reg[8]/D      194.685       
+aes_instance/rkey_reg[0]/C     aes_instance/dat_reg[9]/D      194.685       
+aes_instance/rkey_reg[8]/C     aes_instance/dat_reg[16]/D     194.686       
+aes_instance/rkey_reg[8]/C     aes_instance/dat_reg[21]/D     194.686       
+aes_instance/rkey_reg[8]/C     aes_instance/dat_reg[22]/D     194.686       
+aes_instance/rkey_reg[8]/C     aes_instance/dat_reg[23]/D     194.686       
+headerlen_reg[4]/C             headerlen_reg[97]/D            194.691       
+payloadlen_reg[4]/C            payloadlen_reg[94]/D           194.696       
+payloadlen_reg[4]/C            payloadlen_reg[97]/D           194.707       
+aes_instance/rkey_reg[16]/C    aes_instance/dat_reg[25]/D     194.717       
+aes_instance/rkey_reg[16]/C    aes_instance/dat_reg[26]/D     194.717       
+aes_instance/rkey_reg[16]/C    aes_instance/dat_reg[27]/D     194.717       
+aes_instance/rkey_reg[16]/C    aes_instance/dat_reg[28]/D     194.717       
+aes_instance/rkey_reg[16]/C    aes_instance/dat_reg[29]/D     194.717       
+aes_instance/rkey_reg[0]/C     aes_instance/dat_reg[10]/D     194.723       
+aes_instance/rkey_reg[0]/C     aes_instance/dat_reg[12]/D     194.723       
+aes_instance/rkey_reg[16]/C    aes_instance/dat_reg[31]/D     194.723       
+headerlen_reg[4]/C             headerlen_reg[84]/D            194.734       
+
+
+
