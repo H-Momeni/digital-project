@@ -81,17 +81,25 @@ module aes (
         end else if (EN) begin
             // ctv <= sel;
             Kvld <= kv;
-            BSY <= ptv | |rnd[9:1] | sel;
+            BSY <= ptv | |rnd[11:1] | sel;
+            start_aes_core <=0;
             if (rnd[10] == 1) begin
                sel<=1;
             end
-            if (rnd[11]==1) begin
-               ctv<=1;
-            end
-            else begin
+            if (rnd[11]==0) begin
                ctv<=0;
             end
-            if (ptv  ) begin
+            if (rnd[11]==1) begin
+               ctv<=1;
+               rnd = {rnd[10:0], rnd[11]};
+               sel = 0;
+               dat = 128'h0;
+               key = 128'h0;
+               rkey = 128'h0;
+               rcon = 8'h01;
+               kin = 128'h0;
+               start_aes_core = 0;
+            end else if (ptv  ) begin
                rnd <= {rnd[10:0], rnd[11]};
                dat <= pt ^ (kv == 1 ? k : key);
                rcon <= 8'h01;
@@ -102,8 +110,7 @@ module aes (
             end else if (alarm) begin
                alarm<=0;
                start_aes_core <= 1;
-               
-               
+            
             end  else if(done_aes_core) begin
                start_aes_core <= 0;
                rnd <= {rnd[10:0], rnd[11]};
@@ -118,10 +125,11 @@ module aes (
                   kin <= rkey_next; // مقداردهی مرحله بعد
                end
 
-               sel <= rnd[11];
+               //sel <= rnd[11];
                alarm<=1;
             end 
-
+            //else if (~rnd[0]|sel) $display("dat_n:%h", dat_next);
+         //$display("rnd:%b done:%d, ctv:%d", rnd, done_aes_core, ctv);
             
         end
     end
@@ -243,8 +251,10 @@ module AES_Core (
                      if (active) begin
                         active<=0;
                         stage<=1;
+                     end else begin
+                        active <= 1;
                      end
-                      // فعال کردن عملیات
+                     // فعال کردن عملیات
                      state_reg[0] <= din[127:96];
                      state_reg[1] <= din[95:64];
                      state_reg[2] <= din[63:32];
@@ -252,8 +262,9 @@ module AES_Core (
                      round_key <= kin;
                      subbytes_in <= din[127:96];
                      // stage <= 1;
-                     active <= 1;
+                     
                      done <= 0;
+                     
                   end
                   
                end
@@ -324,8 +335,14 @@ module AES_Core (
                12: begin
                   dout <= {sk0, sk1, sk2, sk3};
                   done <= 1;
-                  active <= 0; // پایان عملیات
+                  //active <= 0; // پایان عملیات
                   stage<=0;
+                  state_reg[0] <= 32'h0;
+                  state_reg[1] <= 32'h0;
+                  state_reg[2] <= 32'h0;
+                  state_reg[3] <= 32'h0;
+                  round_key <= 128'h0;
+
                end
             endcase
          
@@ -467,3 +484,75 @@ module SubBytes (x, y);
    endfunction
 
 endmodule // SubBytes
+
+
+`define period 100
+module test;
+	reg [127:0] k, pt;
+	wire [127:0] ct;
+	reg kv, ptv;
+	wire ctv;
+	reg clk, rstn;
+	
+	aes a (k, pt, ct, kv, ptv, ctv, clk, rstn);
+	
+	always #(`period/2) clk = ~clk;
+	
+	initial begin
+		clk = 1;
+		rstn = 0;
+		ptv = 0;
+		kv = 0;
+		#1;
+		rstn = 1;
+		pt = 128'h12089786755555555575453a656c68;
+		ptv = 1;
+		k = 128'he7e3c4741a4c0182124d68f8b7e8d256;
+		kv = 1;
+		#`period;
+		ptv = 0;
+		kv = 0;
+		wait (ctv);
+		$display ("%h", ct);
+		pt = 128'h0;
+		ptv = 1;
+		#`period;
+		ptv = 0;
+
+
+		#`period;
+		rstn = 1;
+		pt = 128'h30052e2033024357f4e329a288106c68;
+		ptv = 1;
+		k = 128'he7e3c4741a4c0182124d68f8b7e8d256;
+		kv = 1;
+		#`period;
+		ptv = 0;
+		kv = 0;
+		wait (ctv);
+		$display ("%h", ct);
+		pt = 128'h0;
+		ptv = 1;
+		#`period;
+		ptv = 0;
+
+      #`period;
+		rstn = 1;
+		pt = 128'h12089786755555555575453a656c68;
+		ptv = 1;
+		k = 128'he7e3c4741a4c0182124d68356688980;
+		kv = 1;
+		#`period;
+		ptv = 0;
+		kv = 0;
+		wait (ctv);
+		$display ("%h", ct);
+		pt = 128'h0;
+		ptv = 1;
+		#`period;
+		ptv = 0;
+
+
+		$finish;
+	end
+endmodule
